@@ -1,0 +1,259 @@
+-- This is a Roblox Lua script that creates a high-quality GUI named "HikorisLua" with the specified elements.
+-- Place this script in a LocalScript inside StarterGui or another appropriate location.
+
+local player = game.Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- Create the ScreenGui
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "HikorisLua's Adopt Me Trader"
+screenGui.Parent = playerGui
+
+-- Create the main Frame
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 450, 0, 350)  -- Larger size for a more impressive look
+frame.Position = UDim2.new(0.5, -225, 0.5, -175)  -- Center the frame
+frame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)  -- Deep black background
+frame.BorderSizePixel = 0  -- Remove border for sleek look
+frame.BackgroundTransparency = 1  -- Start transparent for animation
+frame.Size = UDim2.new(0, 0, 0, 0)  -- Start small for animation
+frame.Parent = screenGui
+
+-- Add rounded corners to the frame
+local frameCorner = Instance.new("UICorner")
+frameCorner.CornerRadius = UDim.new(0, 15)  -- Slightly more rounded
+frameCorner.Parent = frame
+
+-- Add a subtle gradient for depth
+local frameGradient = Instance.new("UIGradient")
+frameGradient.Color = ColorSequence.new{
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(30, 30, 30)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(10, 10, 10))
+}
+frameGradient.Parent = frame
+
+-- Opening animation: Scale up and fade in
+local tweenService = game:GetService("TweenService")
+local openTweenInfo = TweenInfo.new(0.8, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+local openTween = tweenService:Create(frame, openTweenInfo, {
+    Size = UDim2.new(0, 450, 0, 350),
+    BackgroundTransparency = 0,
+    Position = UDim2.new(0.5, -225, 0.5, -175)
+})
+openTween:Play()
+
+-- Make the frame draggable
+local dragging = false
+local dragInput
+local dragStart
+local startPos
+
+local function updateInput(input)
+    local delta = input.Position - dragStart
+    frame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+end
+
+frame.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPos = frame.Position
+        
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                dragging = false
+            end
+        end)
+    end
+end)
+
+frame.InputChanged:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+        dragInput = input
+    end
+end)
+
+game:GetService("UserInputService").InputChanged:Connect(function(input)
+    if input == dragInput and dragging then
+        updateInput(input)
+    end
+end)
+
+-- Title Label
+local titleLabel = Instance.new("TextLabel")
+titleLabel.Text = "HikorisLua's Adopt Me"
+titleLabel.Size = UDim2.new(1, -70, 0, 60)  -- Adjusted to make space for close button
+titleLabel.Position = UDim2.new(0, 15, 0, 15)
+titleLabel.BackgroundTransparency = 1
+titleLabel.TextSize = 28
+titleLabel.Font = Enum.Font.GothamBold
+titleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)  -- White text
+titleLabel.TextXAlignment = Enum.TextXAlignment.Left
+titleLabel.Parent = frame
+
+-- Close Button
+local closeButton = Instance.new("TextButton")
+closeButton.Text = "X"
+closeButton.Size = UDim2.new(0, 30, 0, 30)
+closeButton.Position = UDim2.new(1, -40, 0, 15)
+closeButton.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+closeButton.BorderSizePixel = 0
+closeButton.Font = Enum.Font.GothamBold
+closeButton.TextSize = 20
+closeButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+closeButton.Parent = frame
+
+local closeCorner = Instance.new("UICorner")
+closeCorner.CornerRadius = UDim.new(0, 5)
+closeCorner.Parent = closeButton
+
+closeButton.MouseButton1Click:Connect(function()
+    screenGui:Destroy()
+end)
+
+-- Enter Username Label
+local usernameLabel = Instance.new("TextLabel")
+usernameLabel.Text = "Enter The Username of Victim"
+usernameLabel.Size = UDim2.new(1, -30, 0, 35)
+usernameLabel.Position = UDim2.new(0, 15, 0, 85)
+usernameLabel.BackgroundTransparency = 1
+usernameLabel.TextSize = 20
+usernameLabel.Font = Enum.Font.Gotham
+usernameLabel.TextColor3 = Color3.fromRGB(200, 200, 200)  -- Light gray text
+usernameLabel.TextXAlignment = Enum.TextXAlignment.Left
+usernameLabel.Parent = frame
+
+-- Username TextBox
+local usernameBox = Instance.new("TextBox")
+usernameBox.Size = UDim2.new(1, -30, 0, 45)
+usernameBox.Position = UDim2.new(0, 15, 0, 130)
+usernameBox.BackgroundColor3 = Color3.fromRGB(40, 40, 40)  -- Dark background
+usernameBox.BorderSizePixel = 0
+usernameBox.Font = Enum.Font.Gotham
+usernameBox.TextSize = 18
+usernameBox.TextColor3 = Color3.fromRGB(255, 255, 255)  -- White text
+usernameBox.PlaceholderText = "Type Victim Here"
+usernameBox.PlaceholderColor3 = Color3.fromRGB(120, 120, 120)
+usernameBox.TextXAlignment = Enum.TextXAlignment.Left
+usernameBox.Parent = frame
+
+-- Add rounded corners to the TextBox
+local boxCorner = Instance.new("UICorner")
+boxCorner.CornerRadius = UDim.new(0, 8)
+boxCorner.Parent = usernameBox
+
+-- Hello Toggle (improved checkbox design)
+local helloFrame = Instance.new("Frame")
+helloFrame.Size = UDim2.new(1, -30, 0, 45)
+helloFrame.Position = UDim2.new(0, 15, 0, 185)
+helloFrame.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+helloFrame.BorderSizePixel = 0
+helloFrame.Parent = frame
+
+local helloCorner = Instance.new("UICorner")
+helloCorner.CornerRadius = UDim.new(0, 8)
+helloCorner.Parent = helloFrame
+
+local helloCheckBox = Instance.new("Frame")
+helloCheckBox.Size = UDim2.new(0, 30, 0, 30)
+helloCheckBox.Position = UDim2.new(0, 10, 0.5, -15)
+helloCheckBox.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+helloCheckBox.BorderSizePixel = 0
+helloCheckBox.Parent = helloFrame
+
+local checkCorner = Instance.new("UICorner")
+checkCorner.CornerRadius = UDim.new(0, 4)
+checkCorner.Parent = helloCheckBox
+
+local helloCheckMark = Instance.new("TextLabel")
+helloCheckMark.Text = "✓"
+helloCheckMark.Size = UDim2.new(1, 0, 1, 0)
+helloCheckMark.BackgroundTransparency = 1
+helloCheckMark.TextSize = 24
+helloCheckMark.Font = Enum.Font.GothamBold
+helloCheckMark.TextColor3 = Color3.fromRGB(255, 255, 255)
+helloCheckMark.Visible = false
+helloCheckMark.Parent = helloCheckBox
+
+local helloText = Instance.new("TextLabel")
+helloText.Text = "Freeze Trade"
+helloText.Size = UDim2.new(1, -50, 1, 0)
+helloText.Position = UDim2.new(0, 50, 0, 0)
+helloText.BackgroundTransparency = 1
+helloText.TextSize = 18
+helloText.Font = Enum.Font.Gotham
+helloText.TextColor3 = Color3.fromRGB(255, 255, 255)
+helloText.TextXAlignment = Enum.TextXAlignment.Left
+helloText.Parent = helloFrame
+
+local helloToggled = false
+helloFrame.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        helloToggled = not helloToggled
+        if helloToggled then
+            helloCheckBox.BackgroundColor3 = Color3.fromRGB(60, 100, 60)
+            helloCheckMark.Visible = true
+        else
+            helloCheckBox.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+            helloCheckMark.Visible = false
+        end
+    end
+end)
+
+-- Hi Toggle (improved checkbox design)
+local hiFrame = Instance.new("Frame")
+hiFrame.Size = UDim2.new(1, -30, 0, 45)
+hiFrame.Position = UDim2.new(0, 15, 0, 240)
+hiFrame.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+hiFrame.BorderSizePixel = 0
+hiFrame.Parent = frame
+
+local hiCorner = Instance.new("UICorner")
+hiCorner.CornerRadius = UDim.new(0, 8)
+hiCorner.Parent = hiFrame
+
+local hiCheckBox = Instance.new("Frame")
+hiCheckBox.Size = UDim2.new(0, 30, 0, 30)
+hiCheckBox.Position = UDim2.new(0, 10, 0.5, -15)
+hiCheckBox.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+hiCheckBox.BorderSizePixel = 0
+hiCheckBox.Parent = hiFrame
+
+local hiCheckCorner = Instance.new("UICorner")
+hiCheckCorner.CornerRadius = UDim.new(0, 4)
+hiCheckCorner.Parent = hiCheckBox
+
+local hiCheckMark = Instance.new("TextLabel")
+hiCheckMark.Text = "✓"
+hiCheckMark.Size = UDim2.new(1, 0, 1, 0)
+hiCheckMark.BackgroundTransparency = 1
+hiCheckMark.TextSize = 24
+hiCheckMark.Font = Enum.Font.GothamBold
+hiCheckMark.TextColor3 = Color3.fromRGB(255, 255, 255)
+hiCheckMark.Visible = false
+hiCheckMark.Parent = hiCheckBox
+
+local hiText = Instance.new("TextLabel")
+hiText.Text = "Force Accept"
+hiText.Size = UDim2.new(1, -50, 1, 0)
+hiText.Position = UDim2.new(0, 50, 0, 0)
+hiText.BackgroundTransparency = 1
+hiText.TextSize = 18
+hiText.Font = Enum.Font.Gotham
+hiText.TextColor3 = Color3.fromRGB(255, 255, 255)
+hiText.TextXAlignment = Enum.TextXAlignment.Left
+hiText.Parent = hiFrame
+
+local hiToggled = false
+hiFrame.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        hiToggled = not hiToggled
+        if hiToggled then
+            hiCheckBox.BackgroundColor3 = Color3.fromRGB(60, 100, 60)
+            hiCheckMark.Visible = true
+        else
+            hiCheckBox.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+            hiCheckMark.Visible = false
+        end
+    end
+end)
